@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aural Marketing</title>
+<link rel="icon" href="aural-logo.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="auth-screen">
+  <div class="auth-card">
+    <span class="logo-chip"><img class="brand-logo" src="aural-logo.png" alt="Aural"></span>
+    <h2>Aural Marketing</h2>
+    <p class="hint">Inicia sesión con el correo y la contraseña que te asignaron.</p>
+    <form id="auth-form">
+      <input type="email" id="auth-email" placeholder="Correo" autocomplete="username" required>
+      <input type="password" id="auth-password" placeholder="Contraseña" autocomplete="current-password" required minlength="6">
+      <button type="submit" class="btn-primary" id="auth-submit">Entrar</button>
+      <p id="auth-error" class="auth-error" hidden></p>
+      <p id="auth-ok" class="auth-ok" hidden></p>
+    </form>
+    <p class="hint" style="margin-top:12px;">¿No tienes cuenta? Pídele al administrador que te la cree.</p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <div class="shell">
+    <nav class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <span class="logo-chip"><img class="brand-logo" src="aural-logo.png" alt="Aural"></span>
+        <div class="brand-text">
+          <span class="brand-title">Marketing</span>
+          <span class="brand-sub">Aural</span>
+        </div>
+      </div>
+      <div class="navlist">
+        <button class="navitem active" data-section="diseno" type="button"><span class="navicon">🎨</span> Proyectos de diseño</button>
+        <button class="navitem" data-section="video" type="button"><span class="navicon">🎬</span> Proyectos de video</button>
+        <button class="navitem" data-section="contenido" type="button"><span class="navicon">🗂️</span> Plan de contenidos</button>
+        <button class="navitem" data-section="calendario" type="button"><span class="navicon">📅</span> Calendario</button>
+        <button class="navitem" data-section="imagenes" type="button"><span class="navicon">🖼️</span> Banco de imágenes</button>
+        <button class="navitem" data-section="proveedores" type="button"><span class="navicon">🧾</span> Proveedores</button>
+        <a class="navitem navlink" href="https://inventarioauralcol.netlify.app" target="_blank" rel="noopener"><span class="navicon">📦</span> Inventario ↗</a>
+      </div>
+      <div class="sidebar-foot"><p id="whoami" class="whoami" hidden></p></div>
+    </nav>
+
+    <div class="main-area">
+
+      <section id="sec-diseno" class="mainsec active">
+        <div class="sec-head">
+          <h1>Proyectos de diseño</h1>
+          <button class="btn-primary" id="btn-new-project-diseno" type="button">+ Nuevo proyecto</button>
+        </div>
+        <div class="kanban-board" id="board-diseno"></div>
+      </section>
+
+      <section id="sec-video" class="mainsec">
+        <div class="sec-head">
+          <h1>Proyectos de video</h1>
+          <button class="btn-primary" id="btn-new-project-video" type="button">+ Nuevo proyecto</button>
+        </div>
+        <div class="kanban-board" id="board-video"></div>
+      </section>
+
+      <section id="sec-contenido" class="mainsec">
+        <div class="sec-head">
+          <h1>Plan de contenidos</h1>
+          <button class="btn-primary" id="btn-new-content" type="button">+ Nueva publicación</button>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="ct-search" placeholder="Buscar por texto, responsable…">
+          <select id="ct-filter-platform">
+            <option value="">Todas las redes</option>
+            <option value="Instagram">Instagram</option>
+            <option value="Facebook">Facebook</option>
+            <option value="TikTok">TikTok</option>
+            <option value="YouTube">YouTube</option>
+            <option value="LinkedIn">LinkedIn</option>
+            <option value="Otra">Otra</option>
+          </select>
+          <select id="ct-filter-status">
+            <option value="">Todos los estados</option>
+            <option value="idea">Idea</option>
+            <option value="en_diseno">En diseño</option>
+            <option value="programado">Programado</option>
+            <option value="publicado">Publicado</option>
+          </select>
+        </div>
+        <div id="content-list" class="quotes-list"></div>
+        <p id="content-empty" class="empty" hidden>Aún no hay publicaciones planeadas. Crea la primera con "Nueva publicación".</p>
+      </section>
+
+      <section id="sec-calendario" class="mainsec">
+        <div class="sec-head">
+          <h1>Calendario</h1>
+          <button class="btn-primary" id="btn-new-event" type="button">+ Agregar evento</button>
+        </div>
+        <div class="cal-toolbar">
+          <button class="btn-ghost" id="cal-prev" type="button">‹</button>
+          <h2 id="cal-month-label"></h2>
+          <button class="btn-ghost" id="cal-next" type="button">›</button>
+          <button class="btn-ghost" id="cal-today" type="button">Hoy</button>
+        </div>
+        <div class="cal-legend">
+          <span><i class="dot dot-manual"></i>Evento</span>
+          <span><i class="dot dot-diseno"></i>Entrega diseño</span>
+          <span><i class="dot dot-video"></i>Entrega video</span>
+          <span><i class="dot dot-contenido"></i>Publicación</span>
+        </div>
+        <div id="calendar-grid" class="calendar-grid"></div>
+      </section>
+
+      <section id="sec-imagenes" class="mainsec">
+        <div class="sec-head">
+          <h1>Banco de imágenes</h1>
+          <button class="btn-primary" id="btn-new-image" type="button">+ Subir imagen</button>
+        </div>
+        <div class="toolbar">
+          <input type="text" id="im-search" placeholder="Buscar por título o categoría…">
+        </div>
+        <div id="image-grid" class="image-grid"></div>
+        <p id="image-empty" class="empty" hidden>Aún no hay imágenes en el banco. Sube la primera con "Subir imagen".</p>
+      </section>
+
+      <section id="sec-proveedores" class="mainsec">
+        <header class="topbar-sm">
+          <h1>Proveedores &amp; cotizaciones</h1>
+          <nav class="tabs" role="tablist">
+            <button class="tab active" data-tab="quotes" role="tab" aria-selected="true">Cotizaciones</button>
+            <button class="tab" data-tab="providers" role="tab" aria-selected="false">Proveedores</button>
+            <button class="tab" data-tab="compare" role="tab" aria-selected="false">Comparar</button>
+          </nav>
+        </header>
+
+        <div id="pending-banner" class="pending-banner" hidden></div>
+        <section class="stats" id="stats"></section>
+
+        <main>
+          <section id="view-quotes" class="view active">
+            <div class="toolbar">
+              <input type="text" id="q-search" placeholder="Buscar por proveedor o descripción…">
+              <select id="q-filter-provider"><option value="">Todos los proveedores</option></select>
+              <select id="q-filter-status">
+                <option value="">Todos los estados</option>
+                <option value="pendiente">Pendiente</option>
+                <option value="abono">Abono 50% pagado</option>
+                <option value="completo">Pagado completo</option>
+              </select>
+              <button class="btn-ghost" id="btn-export-quotes" type="button">⬇ Descargar datos de pago (CSV)</button>
+              <button class="btn-primary" id="btn-new-quote" type="button">+ Nueva cotización</button>
+            </div>
+            <div id="quotes-list" class="quotes-list"></div>
+            <p id="quotes-empty" class="empty" hidden>Aún no hay cotizaciones registradas. Crea la primera con "Nueva cotización".</p>
+          </section>
+
+          <section id="view-providers" class="view">
+            <div class="toolbar">
+              <input type="text" id="p-search" placeholder="Buscar proveedor por nombre o categoría…">
+              <button class="btn-ghost" id="btn-export-providers" type="button">⬇ Descargar RUT y cuentas (CSV)</button>
+              <button class="btn-primary" id="btn-new-provider" type="button">+ Nuevo proveedor</button>
+            </div>
+            <div id="providers-grid" class="providers-grid"></div>
+            <p id="providers-empty" class="empty" hidden>Aún no hay proveedores registrados.</p>
+          </section>
+
+          <section id="view-compare" class="view">
+            <div class="toolbar">
+              <input type="text" id="c-search" placeholder="Ej: audífono retroauricular, pilas 312, pendones…">
+            </div>
+            <div id="compare-results"></div>
+            <p id="compare-empty" class="empty">Escribe qué producto o servicio quieres comparar entre proveedores — se agruparán las cotizaciones que coincidan y se resaltará la de mejor precio.</p>
+          </section>
+        </main>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<dialog id="dlg-provider">
+  <div class="dlg-head"><h2 id="dlg-provider-title">Nuevo proveedor</h2><button class="dlg-close" type="button" data-close="dlg-provider">✕</button></div>
+  <form class="dlg-body" id="form-provider">
+    <input type="hidden" id="pv-id">
+    <div class="row2">
+      <div class="field"><label>Nombre del proveedor *</label><input type="text" id="pv-name" required></div>
+      <div class="field"><label>N.º / código de proveedor</label><input type="text" id="pv-code" placeholder="Ej: PROV-014"></div>
+    </div>
+    <div class="field"><label>¿Qué nos vende / ofrece?</label>
+      <input type="text" id="pv-category" list="cat-list" placeholder="Ej: Audífonos Widex, insumos, material publicitario…">
+      <datalist id="cat-list">
+        <option value="Audífonos Widex">
+        <option value="Audífonos AudioService">
+        <option value="Insumos y baterías">
+        <option value="Material publicitario">
+        <option value="Servicios / mantenimiento">
+        <option value="Software / tecnología">
+      </datalist>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Persona de contacto</label><input type="text" id="pv-contact"></div>
+      <div class="field"><label>Teléfono</label><input type="text" id="pv-phone"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Correo</label><input type="email" id="pv-email"></div>
+      <div class="field"><label>Ciudad</label><input type="text" id="pv-city"></div>
+    </div>
+    <div class="field-divider">Datos para pagos</div>
+    <div class="field"><label>RUT</label><input type="text" id="pv-rut" placeholder="Número de RUT del proveedor"></div>
+    <div class="field">
+      <label>Documento del RUT (foto o PDF)</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="pv-rut-file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="flex:1;min-width:0;">
+        <button type="button" class="btn-ghost" id="btn-view-pv-rut-file" hidden>Descargar</button>
+      </div>
+      <span class="file-current" id="pv-rut-file-current"></span>
+    </div>
+    <div class="row3">
+      <div class="field"><label>Banco</label><input type="text" id="pv-bank"></div>
+      <div class="field"><label>Tipo de cuenta</label>
+        <select id="pv-account-type"><option value="">—</option><option value="Ahorros">Ahorros</option><option value="Corriente">Corriente</option></select>
+      </div>
+      <div class="field"><label>N.º de cuenta</label><input type="text" id="pv-account-number"></div>
+    </div>
+    <div class="field">
+      <label>Certificado bancario / comprobante de la cuenta (foto o PDF)</label>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <input type="file" id="pv-bank-file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="flex:1;min-width:0;">
+        <button type="button" class="btn-ghost" id="btn-view-pv-bank-file" hidden>Descargar</button>
+      </div>
+      <span class="file-current" id="pv-bank-file-current"></span>
+    </div>
+    <div class="field"><label>Notas</label><textarea id="pv-notes" placeholder="Condiciones, tiempos de entrega, acuerdos…"></textarea></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-provider">Cancelar</button>
+      <button type="submit" class="btn-primary">Guardar proveedor</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-quote">
+  <div class="dlg-head"><h2 id="dlg-quote-title">Nueva cotización</h2><button class="dlg-close" type="button" data-close="dlg-quote">✕</button></div>
+  <form class="dlg-body" id="form-quote">
+    <input type="hidden" id="qt-id">
+    <div class="field"><label>Proveedor *</label>
+      <div style="display:flex;gap:8px;">
+        <select id="qt-provider" required style="flex:1;min-width:0;"></select>
+        <button type="button" class="btn-ghost" id="btn-quick-provider">+ Nuevo</button>
+      </div>
+    </div>
+    <div class="field"><label>Descripción del producto / servicio *</label><input type="text" id="qt-desc" required placeholder="Ej: 10 audífonos RIC Widex Moment"></div>
+    <div class="row2">
+      <div class="field"><label>Valor total *</label><input type="number" min="0" step="1" id="qt-amount" required></div>
+      <div class="field"><label>Moneda</label>
+        <select id="qt-currency"><option value="COP">COP</option><option value="USD">USD</option><option value="Otra">Otra</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Fecha de la cotización</label><input type="date" id="qt-quotedate"></div>
+    <div class="field">
+      <label>Archivo de la cotización (PDF o imagen)</label>
+      <input type="file" id="qt-file" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*">
+      <span class="file-current" id="qt-file-current"></span>
+      <span class="hint">Máx. 20 MB. Se guarda junto con esta cotización para todo el equipo.</span>
+    </div>
+    <div class="field"><label>Notas</label><textarea id="qt-notes"></textarea></div>
+
+    <div class="approve-row">
+      <label class="check-row"><input type="checkbox" id="qt-approved"> Esta cotización ya fue aprobada</label>
+      <input type="date" id="qt-approved-date" style="max-width:150px;">
+    </div>
+
+    <div id="qt-accounting-section" hidden style="display:flex;flex-direction:column;gap:12px;">
+      <div class="field-divider">Datos para el pago (contabilidad)</div>
+      <div class="field"><label>RUT del proveedor</label><input type="text" id="qt-rut"></div>
+      <div class="row3">
+        <div class="field"><label>Banco</label><input type="text" id="qt-bank"></div>
+        <div class="field"><label>Tipo de cuenta</label>
+          <select id="qt-account-type"><option value="">—</option><option value="Ahorros">Ahorros</option><option value="Corriente">Corriente</option></select>
+        </div>
+        <div class="field"><label>N.º de cuenta</label><input type="text" id="qt-account-number"></div>
+      </div>
+
+      <div class="accounting-box">
+        <h4>Pago del 50% (abono)</h4>
+        <label class="check-row"><input type="checkbox" id="qt-deposit-paid"> Ya se pagó el abono</label>
+        <div class="field"><label>Valor pagado</label><input type="number" min="0" step="1" id="qt-deposit-amount" placeholder="Si no fue exactamente el 50%, pon aquí el valor real"></div>
+        <div class="field">
+          <label>Comprobante del pago del abono (foto o PDF)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="file" id="qt-deposit-receipt" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="flex:1;min-width:0;">
+            <button type="button" class="btn-ghost" id="btn-view-deposit-receipt" hidden>Descargar</button>
+          </div>
+          <span class="file-current" id="qt-deposit-receipt-current"></span>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Fecha de pago acordada</label><input type="date" id="qt-deposit-date"></div>
+          <div class="field"><label>Enviado a contabilidad</label><input type="date" id="qt-deposit-sent"></div>
+          <div class="field"><label>Pagado por contabilidad</label><input type="date" id="qt-deposit-acc-paid"></div>
+        </div>
+      </div>
+
+      <div class="accounting-box">
+        <h4>Pago del saldo (100%)</h4>
+        <label class="check-row"><input type="checkbox" id="qt-balance-paid"> Ya se pagó el saldo</label>
+        <div class="field"><label>Valor pagado</label><input type="number" min="0" step="1" id="qt-balance-amount" placeholder="Si no fue exactamente el saldo restante, pon aquí el valor real"></div>
+        <div class="field">
+          <label>Comprobante del pago del saldo (foto o PDF)</label>
+          <div style="display:flex;gap:8px;align-items:center;">
+            <input type="file" id="qt-balance-receipt" accept=".pdf,.png,.jpg,.jpeg,.webp,application/pdf,image/*" style="flex:1;min-width:0;">
+            <button type="button" class="btn-ghost" id="btn-view-balance-receipt" hidden>Descargar</button>
+          </div>
+          <span class="file-current" id="qt-balance-receipt-current"></span>
+        </div>
+        <div class="row3">
+          <div class="field"><label>Fecha de pago acordada</label><input type="date" id="qt-balance-date"></div>
+          <div class="field"><label>Enviado a contabilidad</label><input type="date" id="qt-balance-sent"></div>
+          <div class="field"><label>Pagado por contabilidad</label><input type="date" id="qt-balance-acc-paid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-divider">Anotaciones</div>
+    <div id="qt-annotations-list" class="annotations-list"></div>
+    <div class="annotation-add" id="qt-annotation-add-wrap" hidden>
+      <textarea id="qt-annotation-text" placeholder="Agregar una anotación (ej: contabilidad pidió factura, proveedor confirmó despacho, cambio de fecha…)"></textarea>
+      <button type="button" class="btn-ghost" id="btn-add-annotation" style="align-self:flex-start;">+ Agregar anotación</button>
+    </div>
+    <p class="hint" id="qt-annotation-hint">Guarda la cotización primero para poder agregar anotaciones.</p>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-quote">Cancelar</button>
+      <button type="submit" class="btn-primary" id="qt-submit">Guardar cotización</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-project">
+  <div class="dlg-head"><h2 id="dlg-project-title">Nuevo proyecto</h2><button class="dlg-close" type="button" data-close="dlg-project">✕</button></div>
+  <form class="dlg-body" id="form-project">
+    <input type="hidden" id="pj-id">
+    <input type="hidden" id="pj-kind">
+    <div class="field"><label>Nombre del proyecto *</label><input type="text" id="pj-name" required></div>
+    <div class="field"><label>Descripción</label><textarea id="pj-description"></textarea></div>
+    <div class="row2">
+      <div class="field"><label>Responsable</label><input type="text" id="pj-assignee"></div>
+      <div class="field"><label>Fecha de entrega</label><input type="date" id="pj-due"></div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Estado</label>
+        <select id="pj-status">
+          <option value="todo">Por hacer</option>
+          <option value="en_proceso">En proceso</option>
+          <option value="revision">Revisión</option>
+          <option value="terminado">Terminado</option>
+        </select>
+      </div>
+      <div class="field"><label>Prioridad</label>
+        <select id="pj-priority"><option value="">—</option><option value="alta">Alta</option><option value="media">Media</option><option value="baja">Baja</option></select>
+      </div>
+    </div>
+    <div class="field"><label>Enlace (Canva, Drive, Frame.io, etc.)</label><input type="url" id="pj-link" placeholder="https://…"></div>
+    <div class="field"><label>Notas</label><textarea id="pj-notes"></textarea></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-project">Cancelar</button>
+      <button type="submit" class="btn-primary">Guardar proyecto</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-content">
+  <div class="dlg-head"><h2 id="dlg-content-title">Nueva publicación</h2><button class="dlg-close" type="button" data-close="dlg-content">✕</button></div>
+  <form class="dlg-body" id="form-content">
+    <input type="hidden" id="ct-id">
+    <div class="row2">
+      <div class="field"><label>Red social</label>
+        <select id="ct-platform">
+          <option value="">—</option>
+          <option value="Instagram">Instagram</option>
+          <option value="Facebook">Facebook</option>
+          <option value="TikTok">TikTok</option>
+          <option value="YouTube">YouTube</option>
+          <option value="LinkedIn">LinkedIn</option>
+          <option value="Otra">Otra</option>
+        </select>
+      </div>
+      <div class="field"><label>Tipo de contenido</label>
+        <select id="ct-type">
+          <option value="">—</option>
+          <option value="Post">Post</option>
+          <option value="Reel">Reel</option>
+          <option value="Historia">Historia</option>
+          <option value="Video">Video</option>
+          <option value="Carrusel">Carrusel</option>
+          <option value="Otro">Otro</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field"><label>Fecha de publicación</label><input type="date" id="ct-date"></div>
+      <div class="field"><label>Estado</label>
+        <select id="ct-status">
+          <option value="idea">Idea</option>
+          <option value="en_diseno">En diseño</option>
+          <option value="programado">Programado</option>
+          <option value="publicado">Publicado</option>
+        </select>
+      </div>
+    </div>
+    <div class="field"><label>Responsable</label><input type="text" id="ct-assignee"></div>
+    <div class="field"><label>Copy / texto</label><textarea id="ct-copy" placeholder="Texto o guion de la publicación…"></textarea></div>
+    <div class="field"><label>Enlace al diseño o video</label><input type="url" id="ct-link" placeholder="https://…"></div>
+    <div class="field"><label>Notas</label><textarea id="ct-notes"></textarea></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-content">Cancelar</button>
+      <button type="submit" class="btn-primary">Guardar publicación</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-event">
+  <div class="dlg-head"><h2 id="dlg-event-title">Nuevo evento</h2><button class="dlg-close" type="button" data-close="dlg-event">✕</button></div>
+  <form class="dlg-body" id="form-event">
+    <input type="hidden" id="ev-id">
+    <div class="field"><label>Título *</label><input type="text" id="ev-title" required></div>
+    <div class="field"><label>Fecha *</label><input type="date" id="ev-date" required></div>
+    <div class="field"><label>Descripción</label><textarea id="ev-description"></textarea></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-event">Cancelar</button>
+      <button type="submit" class="btn-primary">Guardar evento</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="dlg-day">
+  <div class="dlg-head"><h2 id="dlg-day-title">Día</h2><button class="dlg-close" type="button" data-close="dlg-day">✕</button></div>
+  <div class="dlg-body">
+    <div id="dlg-day-list"></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-day">Cerrar</button>
+      <button type="button" class="btn-primary" id="dlg-day-add">+ Agregar evento este día</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="dlg-image">
+  <div class="dlg-head"><h2 id="dlg-image-title">Subir imagen</h2><button class="dlg-close" type="button" data-close="dlg-image">✕</button></div>
+  <form class="dlg-body" id="form-image">
+    <input type="hidden" id="im-id">
+    <div class="field"><label>Título</label><input type="text" id="im-title"></div>
+    <div class="field"><label>Categoría</label>
+      <input type="text" id="im-category" list="im-cat-list" placeholder="Ej: Redes sociales, Impresos, Producto, Eventos…">
+      <datalist id="im-cat-list">
+        <option value="Redes sociales">
+        <option value="Impresos">
+        <option value="Fotografía de producto">
+        <option value="Eventos">
+        <option value="Otro">
+      </datalist>
+    </div>
+    <div class="field">
+      <label>Imagen</label>
+      <input type="file" id="im-file" accept="image/*">
+      <span class="file-current" id="im-file-current"></span>
+    </div>
+    <img id="im-preview" alt="" style="max-width:100%;border-radius:10px;display:none;margin-top:4px;">
+    <div class="field"><label>Notas</label><textarea id="im-notes"></textarea></div>
+    <div class="dlg-actions">
+      <button type="button" class="btn-ghost" data-close="dlg-image">Cancelar</button>
+      <button type="submit" class="btn-primary">Guardar imagen</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="supabase-config.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
